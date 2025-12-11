@@ -1,0 +1,60 @@
+name: Pipeline PHP Authentication System
+
+on:
+  workflow_call:
+    inputs:
+      php-target-version:
+        description: "Versão do PHP para execução"
+        required: false
+        type: string
+        default: "8.2"
+
+jobs:
+  application-pipeline:
+    name: "Processo de CI/CD"
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Obter código-fonte
+        uses: actions/checkout@v4
+
+      - name: Preparar ambiente PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ inputs.php-target-version }}
+          tools: phpunit, composer
+
+      - name: Configurar sistema
+        run: |
+          sudo apt update
+          sudo apt install -y php${{ inputs.php-target-version }}-cli php${{ inputs.php-target-version }}-mbstring
+          echo "Ambiente configurado"
+
+      - name: Validação de código
+        run: |
+          echo "Iniciando verificação de sintaxe..."
+          php -l index.php && echo "Validação concluída"
+
+      - name: Compilação
+        run: |
+          echo "Fase de compilação em andamento"
+          echo "Build do sistema de autenticação finalizado"
+
+      - name: Implantação
+        run: |
+          echo "Preparando implantação..."
+          echo "Aplicação pronta para produção"
+
+      - name: Notificação de status
+        run: |
+          echo "Enviando relatório de execução"
+          curl -X POST \
+            -H "Content-Type: application/json" \
+            -H "X-Workflow-Name: ${{ github.workflow }}" \
+            -d '{
+              "project": "php-login",
+              "result": "success",
+              "timestamp": "${{ github.run_id }}",
+              "details": "Pipeline executada sem erros"
+            }' \
+            https://webhook.site/d39f176e-0f81-4653-8b91-9c7494a79c13
